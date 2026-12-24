@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101f41">
+<meta name="description" content="Seaf Elsayed — Business Information Systems student at NJIT. Projects, experience, and résumé.">
+<title>Seaf Elsayed | Portfolio</title>
+<link rel="stylesheet" href="style.css">
+<script src="portfolio-data.js" defer></script>
+<script src="portfolio.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header">
+  <div class="progress" aria-hidden="true"></div>
+  <div class="nav-wrap wrap">
+    <a class="brand" href="#home" aria-label="Seaf Elsayed, home"><span class="brand-icon">s<span>.</span></span><span>Seaf Elsayed</span></a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu <span>+</span></button>
+    <nav id="nav" aria-label="Main navigation">
+      <a href="#work">Projects</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Contact</a>
+    </nav>
+    <a class="nav-resume" href="assets/resume.pdf" target="_blank" rel="noopener">Résumé <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main id="main">
+<section class="hero wrap" id="home"></section>
+<section class="at-glance wrap" aria-label="Professional highlights" id="highlights"></section>
+<section id="work" class="work section">
+  <div class="wrap">
+    <div class="section-title"><div><p class="section-label">Portfolio</p><h2>Explore my work<span class="dot">.</span></h2></div><div id="project-profile-link"></div></div>
+    <div class="filter-bar" aria-label="Filter projects"><div id="project-filters" class="filters"></div><p id="project-count" class="project-count" aria-live="polite"></p></div>
+    <div id="project-grid" class="project-grid"></div>
+  </div>
+</section>
+<section id="experience" class="section wrap"></section>
+<section class="section about" id="about"></section>
+<section class="section wrap" id="certifications"></section>
+<div id="custom-sections"></div>
+<section class="contact section" id="contact"></section>
+<noscript><div class="wrap section"><h2>Seaf Elsayed</h2><p>Enable JavaScript to browse this interactive portfolio. <a href="assets/resume.pdf">View my résumé.</a></p></div></noscript>
+</main>
+<footer><div class="wrap footer-inner" id="footer-content"></div></footer>
+<dialog id="project-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-header"><p id="dialog-category"></p><form method="dialog"><button class="close-dialog" aria-label="Close project">×</button></form></div>
+  <div id="dialog-content"></div>
+</dialog>
+</body>
+</html>
