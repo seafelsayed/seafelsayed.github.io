@@ -25,7 +25,7 @@ const external=(label,url,cls)=>link(label,safeURL(url),cls,{external:true});
 function resume(label,cls,download=false){return link(label,resumeURL,cls,download?{download:fileName}:{external:true});}
 function heading(label,title,extra){const x=el("div","section-title");const group=el("div");append(group,el("p","section-label",label),el("h2","",title));append(x,group,extra);return x;}
 const show={work:a.showProjects!==false,experience:a.showExperience!==false,about:a.showAbout!==false,certifications:a.showCertifications!==false && array(data.certifications).length>0,contact:a.showContact!==false};
-const sections=[["work","Projects"],["experience","Experience"],["about","About"],["certifications","Certifications"],["contact","Contact"]];
+const sections=[["work","Projects"],["about","About"],["experience","Experience"],["certifications","Certifications"],["contact","Contact"]];
 const custom=array(data.customSections).filter(x=>x.visible!==false && x.title);
 for(const [key] of sections)id(key).hidden=!show[key];
 
@@ -43,7 +43,7 @@ if(a.font==="arial")root.style.setProperty("--font","Arial, Helvetica, sans-seri
 document.title=(p.name||"Portfolio")+" | Portfolio";
 document.querySelector('meta[name="description"]')?.setAttribute("content",p.intro||"Professional portfolio");
 
-function brand(){const b=link("", "#home", "brand");const mark=el("span","brand-icon",(p.name||"P").trim().slice(0,1).toLowerCase());mark.append(el("span","","."));append(b,mark,el("span","",p.name||"Portfolio"));b.setAttribute("aria-label",(p.name||"Portfolio")+", home");return b;}
+function brand(){const b=link("", "#home", "brand");const names=(p.name||"Portfolio").trim().split(/\s+/);const mark=el("span","brand-icon",(names.length>1?names[0][0]+names.at(-1)[0]:names[0].slice(0,2)).toUpperCase()+".");append(b,mark);b.setAttribute("aria-label",(p.name||"Portfolio")+", home");return b;}
 document.querySelector(".nav-wrap .brand").replaceWith(brand());
 const nav=id("nav");nav.replaceChildren();
 for(const [key,label] of sections.filter(x=>x[0]!=="contact"))if(show[key])append(nav,link(label,"#"+key));
@@ -51,22 +51,28 @@ custom.forEach((x,i)=>append(nav,link(x.navLabel||x.title,"#custom-"+i)));
 if(show.contact)append(nav,link("Contact","#contact"));
 const oldResume=document.querySelector(".nav-resume");if(resumeURL)oldResume.replaceWith(resume("Résumé ↗","nav-resume"));else oldResume.remove();
 
-const hero=id("home"),copy=el("div","hero-copy");
-if(p.availability){const avail=el("p","availability");append(avail,el("span"),document.createTextNode(p.availability));copy.append(avail);}
-const h1=el("h1","",p.greeting||p.name||"My portfolio");if(!/[.!?]$/.test(h1.textContent))h1.append(el("span","dot","."));copy.append(h1);
-const headline=el("p","hero-headline",p.headline||"");if(p.headlineAccent)append(headline,document.createTextNode(" "),el("em","",p.headlineAccent));if(p.headline||p.headlineAccent)copy.append(headline);
-if(p.intro)copy.append(el("p","hero-description",p.intro));
-const actions=el("div","hero-actions");if(show.work)append(actions,link("Explore my projects ↘","#work","button primary"));if(resumeURL)append(actions,resume("View résumé ↗","button outline"));if(!show.work&&show.contact)append(actions,link("Get in touch ↘","#contact","button primary"));if(actions.children.length)copy.append(actions);
-const social=el("div","social-links");append(social,external("GitHub ↗",contact.github),external("LinkedIn ↗",contact.linkedin),link("Email me ↗",email?"mailto:"+email:""));if(social.children.length)copy.append(social);
-const visual=el("div","hero-visual");
-append(visual,el("div","visual-grid"),el("div","visual-orbit orbit-a"),el("div","visual-orbit orbit-b"));
-const identity=el("div","hero-identity"), initials=()=>{const words=(p.name||"Portfolio").trim().split(/\s+/);const n=el("span","initials",words.length>1?words[0][0]+words.at(-1)[0]:words[0].slice(0,2));n.append(el("span","","."));return n;};
-if(safeImage(p.photo)){const img=el("img","headshot");img.src=safeImage(p.photo);img.alt=p.name||"Profile photo";img.onerror=()=>identity.replaceChildren(initials());identity.append(img);}else identity.append(initials());
-const vt=el("div","visual-title");append(vt,el("h2","",p.name||"Portfolio"),p.location?el("p","",p.location):null);
-const tiles=el("div","visual-tiles");
-function tile(label,subtitle,href,download){const t=link("",href,"visual-tile"+(download?" tile-wide":""),download?{download:fileName}:{});if(!t)return;const text=el("span","",label);text.append(el("strong","",subtitle));append(t,text,el("span","tile-symbol",download?"↓":"↗"));tiles.append(t);}
-if(show.work)tile("Projects","My work","#work");if(show.experience)tile("Experience","My journey","#experience");if(resumeURL)tile("Résumé","Download PDF",resumeURL,true);if(!tiles.children.length&&show.contact)tile("Contact","Let's connect","#contact");
-append(visual,identity,vt,tiles.children.length?tiles:null);append(hero,copy,visual);
+const hero=id("home"), stage=el("div","signature-stage"), art=el("div","signature-lines");
+art.setAttribute("aria-hidden","true");
+for(let i=0;i<12;i++){const line=el("i");line.style.setProperty("--i",i);art.append(line);}
+const name=el("h1","signature-name");
+const words=(p.name||"Portfolio").trim().split(/\s+/);append(name,el("span","",words.shift()),words.length?el("span","",words.join(" ")):null);
+const figure=el("figure","signature-portrait");
+const photo=safeImage(p.photo)||"seaf-signature-portrait.png";
+const image=el("img","signature-image");image.src=photo;image.alt=p.name||"Profile photo";image.fetchPriority="high";
+image.onerror=()=>{if(image.getAttribute("src")!=="seaf-signature-portrait.png"){image.src="seaf-signature-portrait.png";return;}figure.hidden=true;stage.classList.add("no-portrait");};
+figure.append(image);
+const story=el("div","signature-story");
+const oldHeadline=p.headline==="I bring business and technology" && p.headlineAccent==="together.";
+const headline=[p.headline,p.headlineAccent].filter(Boolean).join(" ");
+if(headline)story.append(el("p","signature-headline",oldHeadline?"Business. Technology. People.":headline));
+if(p.intro)story.append(el("p","signature-description",p.intro));
+const actions=el("div","hero-actions");if(show.work)append(actions,link("Explore my work ↘","#work","button primary"));if(resumeURL)append(actions,resume("View résumé ↗","button outline"));if(!show.work&&show.contact)append(actions,link("Get in touch ↘","#contact","button primary"));if(actions.children.length)story.append(actions);
+const aside=el("div","signature-aside");
+if(p.greeting && p.greeting!=="Hi, I'm Seaf")aside.append(el("p","signature-location",p.greeting));
+if(p.availability)aside.append(el("p","signature-availability",p.availability));
+if(p.location)aside.append(el("p","signature-location",p.location));
+const socials=el("div","signature-socials");append(socials,external("GitHub ↗",contact.github),external("LinkedIn ↗",contact.linkedin),link("Email ↗",email?"mailto:"+email:""));if(socials.children.length)aside.append(socials);
+append(stage,art,name,figure,story,aside);hero.append(stage);
 
 const highs=id("highlights"),edu=array(data.education)[0],job=array(data.experience)[0];
 function highlight(label,title,sub){if(!title)return;const n=el("article");append(n,el("p","",label),el("strong","",title),sub?el("span","",sub):null);highs.append(n);}
@@ -77,7 +83,7 @@ highs.style.gridTemplateColumns="repeat("+Math.max(1,highs.children.length)+", m
 append(id("project-profile-link"),external("GitHub profile ↗",contact.github,"text-link"));
 
 const exp=id("experience"), expGrid=el("div","experience-grid");
-append(exp,heading("Experience","Beyond the classroom.",resume("Full résumé ↗","text-link")),expGrid);
+append(exp,heading("Experience","Where I have worked.",resume("Full résumé ↗","text-link")),expGrid);
 array(data.experience).forEach((item,i)=>{
  if(!item.title)return;
  const card=el("article","experience-card"+(i===0?" main-experience":""));

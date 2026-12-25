@@ -139,3 +139,28 @@ document.getElementById("copy-email")?.addEventListener("click",async()=>{
    status.textContent="Email copied.";
  } catch { status.textContent="Email: "+email; }
 });
+
+// Subtle timeline entrances and current-section navigation.
+if ("IntersectionObserver" in window) {
+  const timelineObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("timeline-arrival");
+        timelineObserver.unobserve(entry.target);
+      }
+    });
+  }, {threshold: 0.15});
+  document.querySelectorAll(".experience-grid .experience-card").forEach(card => timelineObserver.observe(card));
+  const navObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      nav.querySelectorAll("a").forEach(anchor => {
+        if (anchor.getAttribute("href") === "#" + entry.target.id) anchor.setAttribute("aria-current","location");
+        else anchor.removeAttribute("aria-current");
+      });
+    });
+  }, {rootMargin:"-15% 0px -65% 0px"});
+  document.querySelectorAll("main section[id]").forEach(section => {
+    if (!section.hidden) navObserver.observe(section);
+  });
+}
